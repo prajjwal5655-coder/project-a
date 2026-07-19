@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GenericMatch: Medicine Substitution</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f7f6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        input[type="text"] { width: 70%; padding: 10px; font-size: 16px; }
+        button { padding: 10px 20px; font-size: 16px; background-color: #27ae60; color: white; border: none; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #2980b9; color: white; }
+        .highlight { color: #e74c3c; font-weight: bold; }
+        .details-box { background-color: #e8f4f8; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GenericMatch 💊</h1>
+        <p style="text-align:center;">Find cheaper generic alternatives for your branded medicines.</p>
+        
+        <form method="POST" style="text-align:center;">
+            <input type="text" name="medicine_name" placeholder="Enter branded medicine (e.g., azithral)" required>
+            <button type="submit">Find Alternatives</button>
+        </form>
+
+        {% if original %}
+            <div class="details-box">
+                <h3>You Searched For: {{ original.name.title() }}</h3>
+                <p><strong>Composition:</strong> {{ original.composition.title() }}</p>
+                <p><strong>Primary Use:</strong> {{ original.uses }}</p>
+                <p><strong>Side Effects:</strong> {{ original.side_effects }}</p>
+                <p><strong>Original Price:</strong> ₹{{ original.price }}</p>
+            </div>
+
+            <h3>Cheaper Alternatives:</h3>
+            {% if results == "Not Found" %}
+                <p>Sorry, we couldn't find alternatives for this medicine in our database.</p>
+            {% elif results %}
+                <table>
+                    <tr>
+                        <th>Brand Name</th>
+                        <th>Manufacturer</th>
+                        <th>Type</th>
+                        <th>Price (₹)</th>
+                    </tr>
+                    {% for item in results %}
+                    <tr>
+                        <td>{{ item['name'].title() }}</td>
+                        <td>{{ item['manufacturer_name'].title() }}</td>
+                        <!-- Yeh logic check karta hai ki kya item mein 'category' column hai -->
+                        <td>{{ "Supplement" if 'category' in item else "Medicine" }}</td> 
+                        <td class="highlight">₹{{ item['price(₹)'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                 <p>No cheaper alternatives found.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
